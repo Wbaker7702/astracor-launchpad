@@ -28,6 +28,7 @@ contract LaunchpadSale is Ownable {
     uint256 public immutable END_TIME;
 
     uint256 public totalSoldBase; // sold in token base units (10**TOKEN_DECIMALS)
+    uint256 public totalClaimedBase;
     mapping(address => uint256) public purchasedBase; // token base units owed to buyer
     mapping(address => bool) public claimed;
 
@@ -137,6 +138,7 @@ contract LaunchpadSale is Ownable {
         if (TOKEN.balanceOf(address(this)) < owed) revert NotFunded();
 
         claimed[msg.sender] = true;
+        totalClaimedBase += owed;
         TOKEN.safeTransfer(msg.sender, owed);
 
         emit Claimed(msg.sender, owed);
@@ -155,21 +157,13 @@ contract LaunchpadSale is Ownable {
     function withdrawUnsold(address to) external onlyOwner {
         if (block.timestamp < END_TIME) revert SaleNotEnded();
 
-        uint256 sold = totalSoldBase;
+        uint256 unclaimed = totalSoldBase - totalClaimedBase;
         uint256 bal = TOKEN.balanceOf(address(this));
 
-        // If everyone claimed already, bal might be unsold only.
-        // If not everyone claimed, we must protect buyers:
-        uint256 totalOwedUnclaimed = 0;
-        // NOTE: we can’t iterate buyers on-chain. So we use a safe rule:
-        // Do NOT allow withdrawing tokens unless the owner has already funded
-        // enough for ALL sold tokens (buyers will claim from that pool).
-        //
-        // For simplicity: require token balance >= sold (so claims are safe),
-        // then allow withdrawing excess above sold.
-        if (bal < sold) revert NotFunded();
+        // Protect the pool that remains owed to buyers, then withdraw only the excess.
+        if (bal < unclaimed) revert NotFunded();
 
-        uint256 withdrawable = bal - sold;
+        uint256 withdrawable = bal - unclaimed;
         if (withdrawable == 0) revert ZeroAmount();
 
         TOKEN.safeTransfer(to, withdrawable);

@@ -47,19 +47,21 @@ async function main() {
   }
 
   const soldBase = await contract.totalSoldBase();
+  const usdcDecimals = cfg.usdcDecimals ?? 6;
+  const usdcScale = 10 ** usdcDecimals;
 
   console.log("\n===== Launchpad Stats =====");
   console.log("Sale:", saleAddress);
-  console.log("Total USDC Raised:", Number(totalUSDC) / 1e6);
-  console.log("Platform Fees (USDC):", Number(totalFees) / 1e6);
+  console.log("Total USDC Raised:", Number(totalUSDC) / usdcScale);
+  console.log("Platform Fees (USDC):", Number(totalFees) / usdcScale);
   console.log("Unique Buyers:", buyers.size);
   console.log("Tokens Sold (base units):", soldBase.toString());
   console.log("============================\n");
 
   const output = {
     sale: saleAddress,
-    usdcRaised: Number(totalUSDC) / 1e6,
-    platformFees: Number(totalFees) / 1e6,
+    usdcRaised: Number(totalUSDC) / usdcScale,
+    platformFees: Number(totalFees) / usdcScale,
     buyers: buyers.size,
     tokensSoldBase: soldBase.toString()
   };

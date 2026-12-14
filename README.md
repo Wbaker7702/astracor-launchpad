@@ -1,11 +1,11 @@
-# astracor-launchpad — Token Launchpad (MVP)
+# astracor-launchpad - Token Launchpad (MVP)
 
-**What this is:** a testnet-first scaffolding for an ERC-20 + fixed-price sale contract.
+**What this is:** a testnet-first scaffold for creating an ERC-20 and a fixed-price USDC sale.
 
 ## Safety
 - Do NOT deploy this to mainnet without a professional audit.
-- This MVP delivers tokens immediately and uses a simple fixed price.
-- Refunds only return “dust” ETH that can’t buy a whole token.
+- This MVP uses a fixed USDC price and has a simple claim period.
+- Buyers receive tokens only after the configured sale end time.
 
 ## Quickstart
 ```bash
@@ -17,8 +17,24 @@ npx hardhat run scripts/deploy.ts --network sepolia
 ```
 
 ## Contracts
-- `contracts/Token.sol` — owner-mint ERC20
-- `contracts/LaunchpadSale.sol` — fixed-price ETH->token sale
+- `contracts/Astracor.sol` - owner-mint ERC20
+- `contracts/LaunchpadSale.sol` - fixed-price USDC-to-token sale
+- `contracts/LaunchpadFactory.sol` - deployer for sale contracts
 
 ## Deployment params
-`deployment.json` is created by the CLI at init time.
+`deployment.json` contains parameters for `scripts/deploy.ts`.
+
+## Factory workflow
+
+Deploy the factory once:
+
+```bash
+npx hardhat run scripts/deployFactory.ts --network sepolia
+```
+
+Add the deployed address to a launch JSON, then create and fund a sale:
+
+```bash
+npx hardhat run cli/launchpad.ts --network sepolia -- create launches/usdc-launch.json
+npx hardhat run cli/launchpad.ts --network sepolia -- fund launches/usdc-launch.json
+```

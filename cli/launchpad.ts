@@ -24,24 +24,15 @@ async function main() {
   const [deployer] = await ethers.getSigners();
 
   if (cmd === "create") {
-    const Sale = await ethers.getContractFactory("LaunchpadSale");
-    const initCode = await Sale.getDeployTransaction(
-      deployer.address,
-      cfg.token,
-      cfg.usdc,
-      cfg.tokenDecimals,
-      cfg.priceUSDCPerToken,
-      cfg.capTokensHuman,
-      cfg.startTime,
-      cfg.endTime
-    );
-
     const factory = await ethers.getContractAt("LaunchpadFactory", cfg.factory);
+    const factoryUSDC = await factory.usdc();
+    if (factoryUSDC.toLowerCase() !== cfg.usdc.toLowerCase()) {
+      throw new Error("Launch USDC address does not match the factory USDC address.");
+    }
 
     const tx = await factory.createSale(
-      deployer.address,
-      initCode.data!,
       cfg.token,
+      cfg.tokenDecimals,
       cfg.priceUSDCPerToken,
       cfg.capTokensHuman,
       cfg.startTime,
