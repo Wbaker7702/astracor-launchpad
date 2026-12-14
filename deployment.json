@@ -8,5 +8,7 @@
   "saleCapTokens": 10000000,
   "saleStartDelaySec": 60,
   "saleDurationSec": 604800,
-  "usdcAddress": "0x65aFADD39029741B3b8f0756952C74678c9cEC93"
+  "usdcAddress": "0x65aFADD39029741B3b8f0756952C74678c9cEC93",
+  "usdcDecimals": 6,
+  "feeBps": 200
 }

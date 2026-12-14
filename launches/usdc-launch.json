@@ -4,6 +4,7 @@
   "sale": "0x0000000000000000000000000000000000000003",
   "usdc": "0x65aFADD39029741B3b8f0756952C74678c9cEC93",
   "tokenDecimals": 18,
+  "usdcDecimals": 6,
   "priceUSDCPerToken": 2000000,
   "capTokensHuman": 10000000,
   "startTime": 1730000000,

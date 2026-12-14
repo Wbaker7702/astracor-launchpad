@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
+import "./LaunchpadSale.sol";
 
 contract LaunchpadFactory is Ownable {
     address public usdc;
@@ -23,6 +24,7 @@ contract LaunchpadFactory is Ownable {
     );
 
     error BadUSDC();
+    error BadToken();
     error BadTreasury();
     error BadFee();
     error BadWindow();
@@ -55,13 +57,41 @@ contract LaunchpadFactory is Ownable {
         emit ParamsUpdated(usdc, usdcDecimals, treasury, feeBps);
     }
 
-    function createSale(bytes calldata initCode) external returns (address sale) {
-        // initCode is the full constructor initcode for LaunchpadSale
-        bytes memory code = initCode;
+    function createSale(
+        address token,
+        uint8 tokenDecimals,
+        uint256 priceUSDCPerToken,
+        uint256 capTokensHuman,
+        uint256 startTime,
+        uint256 endTime
+    ) external returns (address sale) {
+        if (token == address(0)) revert BadToken();
+        if (endTime <= startTime) revert BadWindow();
 
-        assembly {
-            sale := create(0, add(code, 0x20), mload(code))
-        }
-        require(sale != address(0), "deploy failed");
+        sale = address(
+            new LaunchpadSale(
+                msg.sender,
+                token,
+                usdc,
+                tokenDecimals,
+                usdcDecimals,
+                treasury,
+                feeBps,
+                priceUSDCPerToken,
+                capTokensHuman,
+                startTime,
+                endTime
+            )
+        );
+
+        emit SaleCreated(
+            msg.sender,
+            sale,
+            token,
+            priceUSDCPerToken,
+            capTokensHuman,
+            startTime,
+            endTime
+        );
     }
 }

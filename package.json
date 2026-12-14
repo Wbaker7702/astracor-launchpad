@@ -5,20 +5,26 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "test": "node --test",
+    "test": "hardhat test",
+    "compile": "hardhat compile",
     "build": "echo build step",
     "release": "semantic-release",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.4.0",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.15.0"
+  },
   "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^4.0.4",
     "@semantic-release/changelog": "^6.0.0",
     "@semantic-release/git": "^10.0.0",
-    "@semantic-release/github": "^12.0.6",
-    "eslint": "^10.3.0",
     "@semantic-release/github": "^12.0.8",
-    "eslint": "^10.1.0",
-    "semantic-release": "^25.0.5"
     "eslint": "^10.5.0",
-    "semantic-release": "^25.0.3"
+    "hardhat": "^3.1.2",
+    "semantic-release": "^25.0.5",
+    "solc": "^0.8.24",
+    "typescript": "^5.9.3"
   }
 }
